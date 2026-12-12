@@ -1,6 +1,6 @@
 // Offline-Cache: App-Dateien werden beim ersten Besuch gespeichert und danach ohne Netz geladen.
-const CACHE = 'einkaufshelfer-v31';
-const FILES = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.webmanifest', 'mampfomat-192.png', 'mampfomat-512.png', 'mampfomat-180.png', 'img/kueche.jpg'];
+const CACHE = 'einkaufshelfer-v32';
+const FILES = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.webmanifest', 'teller-192.png', 'teller-512.png', 'teller-180.png', 'img/kueche.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

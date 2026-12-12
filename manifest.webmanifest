@@ -8,7 +8,7 @@
   "theme_color": "#FBF6EE",
   "lang": "de",
   "icons": [
-    { "src": "mampfomat-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "mampfomat-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "teller-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "teller-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
