@@ -289,3 +289,5 @@ h3 { font: 650 19px/1.22 var(--serif); letter-spacing: -.005em; margin: 0; color
 .top > span[style] { width: 78px !important; flex: none; }
 .dots { flex: 1 1 0; min-width: 0; justify-content: center; gap: 4px; }
 .dots i { flex: 1 1 0; min-width: 5px; max-width: 22px; }
+/* Fragebogen-Kopfzeile: links und rechts gleich breit, damit die Punkte mittig sitzen (auch ohne „Zurück“) */
+.top > span:empty { width: 78px; flex: none; }
