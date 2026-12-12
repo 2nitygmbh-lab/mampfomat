@@ -65,7 +65,7 @@ h3 { font: 650 19px/1.22 var(--serif); letter-spacing: -.005em; margin: 0; color
 .pad { padding: 8px 18px 28px; }
 
 /* ===== Buttons ===== */
-.bar { padding: 12px 18px calc(var(--sab) + 14px); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.bar { padding: 12px 18px calc(var(--sab) * 0.3 + 10px); background: linear-gradient(to top, var(--bg) 70%, transparent); }
 .primary { width: 100%; background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 17px; padding: 16px; border-radius: 16px; }
 .primary:disabled { opacity: .35; }
 .primary:active { transform: scale(.98); }
