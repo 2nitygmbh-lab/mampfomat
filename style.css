@@ -292,3 +292,9 @@ h3 { font: 650 19px/1.22 var(--serif); letter-spacing: -.005em; margin: 0; color
 /* Fragebogen-Kopfzeile: links und rechts gleich breit, damit die Punkte mittig sitzen (auch ohne „Zurück“) */
 .top > span:empty { width: 78px; flex: none; }
 
+
+/* Volle Bildschirmhöhe auch im App-Modus (Home-Bildschirm), damit der untere Bereich ganz unten sitzt */
+html, body { overflow: hidden; }
+@supports (height: 100dvh) {
+  html, body, #app, .screen { height: 100dvh; }
+}
