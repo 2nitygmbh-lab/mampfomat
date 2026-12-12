@@ -49,8 +49,8 @@ h3 { font: 650 19px/1.22 var(--serif); letter-spacing: -.005em; margin: 0; color
 .hint { color: var(--mute); font-size: 13px; margin: 10px 4px 0; }
 
 /* ===== Kopfzeile ===== */
-.top { padding: 10px 18px 6px; display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
-.top.big { padding-top: 14px; align-items: flex-start; gap: 12px; }
+.top { padding: calc(var(--sat) + 22px) 18px 6px; display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.top.big { padding-top: calc(var(--sat) + 26px); align-items: flex-start; gap: 12px; }
 .pills { display: flex; gap: 6px; flex-wrap: wrap; }
 .pill { background: var(--tag-bg); color: var(--tag); font-size: 13px; font-weight: 600; padding: 4px 11px; border-radius: 999px; }
 .restart { flex: none; margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--tint-2); color: var(--primary-text); font-weight: 600; font-size: 14px; padding: 8px 13px 8px 10px; border-radius: 999px; }
@@ -292,5 +292,3 @@ h3 { font: 650 19px/1.22 var(--serif); letter-spacing: -.005em; margin: 0; color
 /* Fragebogen-Kopfzeile: links und rechts gleich breit, damit die Punkte mittig sitzen (auch ohne „Zurück“) */
 .top > span:empty { width: 78px; flex: none; }
 
-/* App-Modus (Home-Bildschirm): Statusleiste transparent, darunter ein eigenes Terrakotta-Band mit heller Schrift */
-.screen::before { content: ''; display: block; flex: none; height: env(safe-area-inset-top); background: var(--hero-bg); }
