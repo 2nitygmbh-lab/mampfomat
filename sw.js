@@ -1,5 +1,5 @@
 // Offline-Cache: App-Dateien werden beim ersten Besuch gespeichert und danach ohne Netz geladen.
-const CACHE = 'einkaufshelfer-v27';
+const CACHE = 'einkaufshelfer-v28';
 const FILES = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'img/kueche.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

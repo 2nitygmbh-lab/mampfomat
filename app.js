@@ -1,4 +1,4 @@
-// Einkaufshelfer – App-Logik. Alles läuft lokal im Browser, Daten bleiben auf dem Gerät.
+// Mampfomat – App-Logik. Alles läuft lokal im Browser, Daten bleiben auf dem Gerät.
 // Rezeptquelle ist austauschbar: später kann hier eine KI-Quelle neben "fest" eingehängt werden.
 
 const KEY = 'einkaufshelfer-v1';
