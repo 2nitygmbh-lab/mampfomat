@@ -362,7 +362,7 @@ function planTab() {
     (keep.length ? '' : `<p class="hint hint-top">Tippe auf das Herz, um ein Gericht zu behalten.</p>`) +
     S.plan.ids.map(id => { const r = R[id], kept = keep.includes(id); return `<article class="recipe ${kept ? 'kept' : ''}" data-act="open" data-v="${id}">
       <div class="rtop"><h3>${esc(r.n)}${isFav(id) ? ` <span class="favmark" title="Favorit">${icon('star')}</span>` : ''}</h3><button class="heart ${kept ? 'on' : ''}" data-act="keep" data-v="${id}" aria-pressed="${kept}" aria-label="${kept ? 'Nicht mehr behalten' : 'Gericht behalten'}">${icon('heart')}</button></div>
-      <div class="tags"><span class="k-${r.kind[0]}">${kindText(r)}</span><span>${r.t} Min.</span><span class="d-${r.diet}">${r.diet === 'alles' ? 'mit Fleisch/Fisch' : r.diet}</span></div></article>`; }).join('') +
+      <div class="tags"><span class="k-${r.kind[0]}">${kindText(r)}</span><span>${r.t} Min.</span><span>ca. ${r.kcal} kcal</span><span class="d-${r.diet}">${r.diet === 'alles' ? 'mit Fleisch/Fisch' : r.diet}</span></div></article>`; }).join('') +
     `<button class="secondary" data-act="reroll" ${rest === 0 ? 'disabled' : ''}>🎲 ${rerollLabel}</button>` + compareCard();
 }
 
@@ -453,7 +453,7 @@ function sheetView() {
   const cu = [...r.cuisine].map(c => CUISINES[c]).filter(Boolean)[0];
   return `<div class="backdrop" data-act="close"></div><section class="sheet"><div class="grab"></div>
     <div class="dtitle"><div class="dtop"><div class="dsub">${[kindText(r), cu].filter(Boolean).join(' · ')}</div><button class="ghost" data-act="close">Fertig</button></div><h2>${esc(r.n)}</h2></div>
-    <div class="facts"><div><span>⏱️</span><b>${r.t} Min.</b></div><div><span>🍽️</span><b>${p.persons} ${p.persons === 1 ? 'Portion' : 'Portionen'}</b></div><div><span>${devIc}</span><b>${esc(dev)}</b></div></div>
+    <div class="facts"><div><span>⏱️</span><b>${r.t} Min.</b></div><div><span>🍽️</span><b>${p.persons} ${p.persons === 1 ? 'Portion' : 'Portionen'}</b></div><div><span>⚡</span><b>ca. ${r.kcal}<small>kcal pro Portion</small></b></div><div><span>${devIc}</span><b>${esc(dev)}</b></div></div>
     <button class="favbtn ${isFav(r.id) ? 'on' : ''}" data-act="fav" data-v="${r.id}" aria-pressed="${isFav(r.id)}">${icon('star')}${isFav(r.id) ? 'Favorit' : 'Als Favorit merken'}</button>
     <h3>Zutaten</h3><ul class="ing">${r.ing.map(([k, q]) => `<li class="${p.pantry.includes(k) ? 'home' : ''}"><i>${ING_EMO[k] || '•'}</i><span>${esc(C[k].name)}${p.pantry.includes(k) ? ' <em>zu Hause</em>' : shared(k)}</span><b>${fmtQty(C[k], q * sc)}</b></li>`).join('')}</ul>
     <h3>Zubereitung</h3><ol class="steps">${r.st.map((s, i) => `<li class="${done[r.id + i] ? 'done' : ''}" data-act="stepdone" data-v="${r.id}|${i}"><i>${done[r.id + i] ? '✓' : i + 1}</i><span>${esc(s)}</span></li>`).join('')}</ol>

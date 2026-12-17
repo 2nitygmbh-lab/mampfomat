@@ -259,10 +259,11 @@ h3 { font: 650 19px/1.22 var(--serif); letter-spacing: -.005em; margin: 0; color
 .dtitle { margin-top: 14px; }
 .dsub { color: var(--primary-text); font-weight: 700; font-size: 14px; }
 .dtitle h2 { font: 700 28px/1.12 var(--serif); margin: 4px 0 0; }
-.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 12px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 16px 0 12px; }
 .facts div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .facts span { font-size: 22px; line-height: 1; }
 .facts b { font-size: 13px; font-weight: 650; line-height: 1.2; }
+.facts small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--muted); }
 .ing li { align-items: center; justify-content: flex-start; }
 .ing li i { font-style: normal; font-size: 20px; width: 28px; text-align: center; flex: none; }
 .ing li span { flex: 1; }

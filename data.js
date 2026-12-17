@@ -261,6 +261,27 @@ CATALOG_ROWS.forEach(([key, name, cat, unit, pack, price, type, allergens]) => {
   C[key] = { key, name, cat, unit, pack, price, type, allergens };
 });
 
+// Kalorien (kcal), gerundete Durchschnittswerte. Bei g und ml je 100, sonst je Stück, Zehe, EL oder TL.
+// Nudeln, Reis und Linsen zählen roh/trocken, Dosen mit ihrem Inhalt.
+const KCAL = {
+  zwiebel: 40, knoblauch: 5, tomate: 18, paprika: 45, gurke: 50, karotte: 36, kartoffel: 75, suesskartoffel: 260,
+  zucchini: 50, brokkoli: 34, champignon: 22, lauch: 60, salat: 45, zitrone: 20, apfel: 80, banane: 105,
+  milch: 64, butter: 740, eier: 80, kaese: 370, mozzarella: 250, feta: 275, joghurt: 62, sahne: 290, parmesan: 400,
+  tofu: 130, hafermilch: 45, hack: 250, haehnchen: 110, speck: 300, lachs: 200, spinat: 23, gemuesemix: 50,
+  brot: 240, baguette: 265, wraps: 190, spaghetti: 355, penne: 355, reis: 350, couscous: 360, haferflocken: 370,
+  mehl: 345, zucker: 400, linsen: 320, erdnussbutter: 610, walnuss: 700, honig: 65,
+  tomaten_dose: 24, tomatenmark: 90, kichererbsen: 80, kidneybohnen: 75, mais: 80, kokosmilch: 190, thunfisch: 110,
+  salz: 0, pfeffer: 5, oel: 90, essig: 3, paprikapulver: 8, curry: 9, zimt: 7, kraeuter: 4, bruehe: 25, sojasauce: 9,
+  lasagneplatten: 355, spaetzle: 220, gnocchi: 160, frischkaese: 250, quark: 100, wuerstchen: 140, kochschinken: 115,
+  fischstaebchen: 60, erbsen: 80, blumenkohl: 180, toastbrot: 265, broetchen: 165, pesto: 450, passata: 30,
+  weisse_bohnen: 75, marmelade: 250, muesli: 370, apfelmus: 80, roestzwiebeln: 590, hummus: 300, bechamel: 120,
+  kartoffelpueree: 90, kartoffelsalat: 150, mie_nudeln: 350, teriyaki: 130, suess_sauer: 130, sweetchili: 200,
+  currypaste: 130, fruehlingszwiebel: 5, fruehlingsrollen: 200, ananas: 60, tikka_sauce: 110, falafel: 270,
+  kreuzkuemmel: 8, tortillachips: 490, salsa: 40, tacoschalen: 60, avocado: 240, halloumi: 320, oliven: 150,
+  tzatziki: 110, gyros: 190, pita: 260,
+};
+const kcalOf = (k, q) => (C[k].unit === 'g' || C[k].unit === 'ml' ? q / 100 : q) * KCAL[k];
+
 // Vorräte, die man oft zu Hause hat (werden im Fragebogen abgefragt)
 const PANTRY_OPTIONS = ['salz', 'pfeffer', 'oel', 'essig', 'zucker', 'mehl', 'reis', 'butter', 'paprikapulver', 'curry', 'zimt', 'kraeuter', 'bruehe', 'sojasauce', 'tomatenmark', 'honig'];
 
@@ -817,5 +838,7 @@ RECIPE_DEFS.forEach(r => {
     : keys.includes('kartoffel') ? 'kartoffel'
     : keys.some(k => ['brot', 'baguette', 'toastbrot', 'broetchen', 'wraps'].includes(k)) ? 'brot' : 'sonst';
   const style = keys.some(k => ['curry', 'currypaste', 'tikka_sauce'].includes(k)) ? 'curry' : '';
-  R[r.id] = { ...r, diet, allergens, base, style, kind: r.k || KIND[r.id] || 'H', cuisine: r.c || CUISINE[r.id] || '' };
+  // je Portion (Rezepte sind für 2 Portionen), auf 10 kcal gerundet
+  const kcal = Math.round(r.ing.reduce((sum, [k, q]) => sum + kcalOf(k, q), 0) / 20) * 10;
+  R[r.id] = { ...r, kcal, diet, allergens, base, style, kind: r.k || KIND[r.id] || 'H', cuisine: r.c || CUISINE[r.id] || '' };
 });
