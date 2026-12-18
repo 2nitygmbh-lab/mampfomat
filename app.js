@@ -262,7 +262,7 @@ const wi = k => WI[k] ? `<span class="wi" aria-hidden="true">${WI[k]}</span>` : 
 // Markenfarben der Supermärkte (keine Logos, nur Name in den Hausfarben)
 const BRAND = {
   rewe: ['#CC071E', '#FFFFFF'], edeka: ['#FFE500', '#005CA9'], netto: ['#FFE500', '#E2001A'], aldi: ['#00005F', '#FFFFFF'],
-  lidl: ['#0050AA', '#FFF000'], norma: ['#FFD500', '#D5001C'], flink: ['#FF0A78', '#FFFFFF'],
+  lidl: ['#0050AA', '#FFF000'], norma: ['#FFD500', '#D5001C'], flink: ['#FF0A78', '#FFFFFF'], flaschenpost: ['#6DB33F', '#FFFFFF'],
 };
 const chip = (act, v, label, on, ic) => `<button class="chip ${on ? 'on' : ''} ${ic ? 'wic' : ''}" data-act="${act}" data-v="${v}">${ic ? wi(ic) : ''}${esc(label)}</button>`;
 const stepper = (field, label, val, unit) => `

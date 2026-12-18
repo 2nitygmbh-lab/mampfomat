@@ -8,6 +8,7 @@ const STORES = {
   aldi:  { name: 'Aldi',  f: 0.92 },
   lidl:  { name: 'Lidl',  f: 0.92 },
   norma: { name: 'Norma', f: 0.95 },
+  flaschenpost: { name: 'Flaschenpost', f: 1.0 },
   flink: { name: 'Flink', f: 1.30 }, // Aufschlag ist eine reine Annahme, bitte mit eigenen Preisen korrigieren
 };
 
@@ -132,6 +133,40 @@ Object.assign(LIVE_PRICES.rewe.items, { falafel: [2.09, 200] });
 Object.assign(LIVE_PRICES.rewe.items, { mie_nudeln: [0.89, 250], teriyaki: [1.49, 250], suess_sauer: [1.79, 250], sweetchili: [2.29, 220], currypaste: [1.49, 110], fruehlingszwiebel: [0.69, 1], fruehlingsrollen: [2.89, 280], ananas: [1.89, 272], tikka_sauce: [3.49, 285], kreuzkuemmel: [1.99, 15], tortillachips: [1.19, 300], salsa: [2.69, 200], tacoschalen: [2.69, 12], avocado: [1.19, 2], halloumi: [2.89, 225], oliven: [1.99, 135], tzatziki: [1.45, 185], gyros: [3.79, 500], pita: [1.99, 400] });
 Object.assign(LIVE_PRICES.aldi.items, { mie_nudeln: [0.89, 250], suess_sauer: [1.29, 250], fruehlingsrollen: [2.79, 400], ananas: [1.79, 340], falafel: [1.79, 200], tortillachips: [1.19, 300], salsa: [1.49, 200], oliven: [1.29, 170], tzatziki: [1.49, 500], gyros: [2.99, 500] });
 Object.assign(LIVE_PRICES.edeka.items, { mie_nudeln: [1.89, 250], suess_sauer: [1.89, 250], sweetchili: [2.49, 220], currypaste: [1.89, 114], kreuzkuemmel: [2.59, 15], tortillachips: [1.29, 300], oliven: [2.29, 340] });
+
+// Flaschenpost-Onlineshop (Lieferservice), Stand 18.12.2026, Preise für die damals eingestellte Lieferadresse. Gleiche Regeln wie bei Flink:
+// echte Packungen, jeweils das günstigste normale Produkt (Bio nur, wenn es nichts anderes gibt). Stückware (Äpfel, Bananen, Avocado) einzeln gekauft.
+// Nicht 1:1 passend (bitte bei Bedarf in der App korrigieren): Tofu und Falafel (nur Bio), Linsen (rote Bio-Linsen statt braune), Milch (1,5 %),
+// Speck (Rohschinkenwürfel), Feta (Hirtenkäse), Kräuter (TK-Kräuter), Kartoffelpüree (Trockenpulver), Spätzle (1-kg-Packung), Süßkartoffel, Zucchini und
+// gehackte Tomaten (waren am Abrufdatum kurzzeitig vergriffen, "Bald wieder da"). Einige Preise sind Aktionspreise.
+LIVE_PRICES.flaschenpost = {
+  label: 'Flaschenpost-Preis', date: '18.12.2026',
+  missing: [],
+  items: {
+    zwiebel: [2.39, 1000], knoblauch: [1.29, 40, '200 g'], tomate: [1.09, 250], paprika: [2.49, 3, '500 g'], gurke: [1.19, 1],
+    karotte: [1.59, 1000], kartoffel: [2.69, 1500], suesskartoffel: [1.69, 1], zucchini: [0.59, 1], brokkoli: [0.99, 500],
+    champignon: [1.99, 400], lauch: [0.99, 1], salat: [1.99, 1], zitrone: [1.59, 5, '500 g'], apfel: [0.69, 1], banane: [0.39, 1],
+    milch: [0.99, 1000], butter: [0.99, 250], eier: [2.99, 10], kaese: [1.79, 250], mozzarella: [0.89, 200], feta: [1.59, 250],
+    joghurt: [0.89, 500], sahne: [0.59, 200], parmesan: [3.29, 150], tofu: [2.59, 400], hafermilch: [1.39, 1000],
+    hack: [4.49, 500], haehnchen: [4.99, 400], speck: [1.99, 250], lachs: [4.99, 250], spinat: [2.39, 1000], gemuesemix: [1.59, 750],
+    brot: [1.99, 500], baguette: [1.99, 250], wraps: [1.19, 8, '320 g'], spaghetti: [0.59, 500], penne: [0.59, 500], reis: [0.79, 500],
+    couscous: [2.29, 500], haferflocken: [0.69, 500], mehl: [0.59, 1000], zucker: [0.99, 1000], linsen: [1.69, 500],
+    erdnussbutter: [2.99, 350], walnuss: [2.49, 200], honig: [3.29, 25, '500 g'],
+    tomaten_dose: [0.59, 400], tomatenmark: [0.89, 200], kichererbsen: [1.89, 265], kidneybohnen: [1.89, 250], mais: [0.89, 360],
+    kokosmilch: [1.79, 400], thunfisch: [1.29, 185],
+    salz: [0.75, 100, '500 g'], pfeffer: [2.39, 20, '50 g'], oel: [4.49, 50, '750 ml'], essig: [0.69, 66, '1 l'], paprikapulver: [2.29, 12, '35 g'],
+    curry: [2.29, 13, '40 g'], zimt: [2.29, 12, '30 g'], kraeuter: [1.29, 30, '60 g'], bruehe: [2.19, 14, '7 l'], sojasauce: [1.49, 17, '250 ml'],
+    lasagneplatten: [2.49, 500], spaetzle: [4.59, 1000], gnocchi: [0.99, 500], frischkaese: [1.59, 300], quark: [0.69, 250],
+    wuerstchen: [2.49, 11, '550 g'], kochschinken: [1.49, 200], fischstaebchen: [2.99, 15, '450 g'], erbsen: [1.59, 750], blumenkohl: [2.99, 1],
+    toastbrot: [0.89, 500], broetchen: [0.69, 4, '4 × 55 g'], pesto: [0.99, 190], passata: [0.65, 500], weisse_bohnen: [1.49, 410],
+    marmelade: [1.59, 450], muesli: [2.49, 750],
+    apfelmus: [1.49, 710], roestzwiebeln: [1.49, 100], hummus: [0.79, 200], bechamel: [1.69, 250], kartoffelpueree: [2.59, 240], kartoffelsalat: [2.39, 1000],
+    mie_nudeln: [1.39, 250], teriyaki: [3.29, 200], suess_sauer: [1.79, 250], sweetchili: [2.29, 220], currypaste: [1.19, 50],
+    fruehlingszwiebel: [0.69, 1], fruehlingsrollen: [2.79, 400], ananas: [1.79, 560], tikka_sauce: [3.29, 285], falafel: [1.79, 170],
+    kreuzkuemmel: [2.59, 17, '35 g'], tortillachips: [1.19, 300], salsa: [1.69, 250], tacoschalen: [3.49, 12], avocado: [2.59, 2],
+    halloumi: [2.99, 225], oliven: [2.39, 350], tzatziki: [1.49, 200], gyros: [3.79, 500], pita: [2.39, 400],
+  },
+};
 
 const CATS = ['Obst & Gemüse', 'Kühlregal', 'Fleisch & Fisch', 'Brot & Backwaren', 'Trockenwaren', 'Konserven', 'Tiefkühl', 'Gewürze & Öle'];
 
