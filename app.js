@@ -5,6 +5,7 @@ const KEY = 'einkaufshelfer-v1';
 const DEFAULTS = () => ({
   profile: { store: null, persons: 2, budget: 40, dishes: 4, meals: ['H'], cuisines: [], diet: 'alles', allergies: [], devices: ['herd'], pantry: ['salz', 'pfeffer', 'oel'] },
   plan: null, checked: {}, onboarded: false,
+  have: [], // in der Liste mit "hab ich" markiert; wird bei "Neu starten" geleert
   theme: 'hell', // hell | dunkel | auto
   favs: [], // Favoriten: Rezept-IDs, die öfter vorgeschlagen werden
   prices: {}, // eigene Preise: { supermarkt: { zutat: Preis pro Packung } }
@@ -21,6 +22,11 @@ function load() {
         st.plan.keep = (st.plan.keep || []).filter(id => st.plan.ids.includes(id));
       }
       st.favs = (st.favs || []).filter(id => R[id]);
+      // Früher landete "hab ich" bei den Vorräten: was nicht im Fragebogen steht, gehört in die neue Liste
+      if (!s.have) {
+        st.have = st.profile.pantry.filter(k => !PANTRY_OPTIONS.includes(k));
+        st.profile.pantry = st.profile.pantry.filter(k => PANTRY_OPTIONS.includes(k));
+      }
       return st;
     }
   } catch (e) {}
@@ -63,6 +69,9 @@ const KIND_LABEL = { F: 'Frühstück', H: 'Hauptgericht', L: 'Leichtes' };
 const KIND_ORDER = { F: 0, H: 1, L: 2 };
 const kindText = r => [...r.kind].map(c => KIND_LABEL[c]).join(' / ');
 
+// Zu Hause: Vorräte aus dem Fragebogen plus alles, was in der Liste mit "hab ich" markiert wurde
+const atHome = (p, k) => p.pantry.includes(k) || S.have.includes(k);
+
 function eligible(p, kind) {
   const missing = LIVE_PRICES[p.store]?.missing || [];
   return Object.values(R).filter(r => {
@@ -93,7 +102,7 @@ function buildList(ids, p) {
   const rows = [], home = [];
   Object.keys(m).forEach(k => {
     const it = C[k];
-    if (p.pantry.includes(k)) { home.push({ k, it, q: m[k] }); return; }
+    if (atHome(p, k)) { home.push({ k, it, q: m[k] }); return; }
     const packs = Math.max(1, Math.ceil(m[k] / effPack(k, p) - 1e-9));
     const own = ownPrice(k, p) != null, live = !own && livePrice(k, p) != null;
     rows.push({ k, it, q: m[k], packs, txt: packText(k, p), own, live, cost: packs * packPrice(k, p) });
@@ -102,7 +111,7 @@ function buildList(ids, p) {
 }
 
 function portionCost(r, p) {
-  return r.ing.reduce((s, [k, q]) => p.pantry.includes(k) ? s : s + (q / effPack(k, p)) * packPrice(k, p), 0) / 2;
+  return r.ing.reduce((s, [k, q]) => atHome(p, k) ? s : s + (q / effPack(k, p)) * packPrice(k, p), 0) / 2;
 }
 
 // Verschenkte Reste: Wert des Teils jeder gekauften Packung, der übrig bleibt.
@@ -325,7 +334,7 @@ function wizardView() {
 function mainView() {
   const p = S.profile;
   return `<div class="screen">
-    <header class="top big"><div><h1>${{ plan: 'Dein Plan', list: 'Einkaufsliste', me: 'Einstellungen' }[ui.tab]}</h1><div class="pills"><span class="pill">${STORES[p.store].name}</span><span class="pill">${p.persons} ${p.persons === 1 ? 'Person' : 'Personen'}</span></div></div><button class="restart" data-act="edit">${icon('restart')}Neu starten</button></header>
+    <header class="top big"><div><h1>${{ plan: 'Dein Plan', list: 'Einkaufsliste', me: 'Einstellungen' }[ui.tab]}</h1><div class="pills"><span class="pill">${STORES[p.store].name}</span><span class="pill">${p.persons} ${p.persons === 1 ? 'Person' : 'Personen'}</span></div></div><button class="restart" data-act="restart">${icon('restart')}Neu starten</button></header>
     <main class="scroll pad">${{ plan: planTab, list: listTab, me: meTab }[ui.tab]()}</main>
     <nav class="tabs">${[['plan', 'Rezepte'], ['list', 'Liste'], ['me', 'Angaben']].map(([k, l]) => `<button class="${ui.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}"><span>${icon(k)}</span>${l}</button>`).join('')}</nav>
   </div>`;
@@ -455,7 +464,7 @@ function sheetView() {
     <div class="dtitle"><div class="dtop"><div class="dsub">${[kindText(r), cu].filter(Boolean).join(' · ')}</div><button class="ghost" data-act="close">Fertig</button></div><h2>${esc(r.n)}</h2></div>
     <div class="facts"><div><span>⏱️</span><b>${r.t} Min.</b></div><div><span>🍽️</span><b>${p.persons} ${p.persons === 1 ? 'Portion' : 'Portionen'}</b></div><div><span>⚡</span><b>ca. ${r.kcal}<small>kcal pro Portion</small></b></div><div><span>${devIc}</span><b>${esc(dev)}</b></div></div>
     <button class="favbtn ${isFav(r.id) ? 'on' : ''}" data-act="fav" data-v="${r.id}" aria-pressed="${isFav(r.id)}">${icon('star')}${isFav(r.id) ? 'Favorit' : 'Als Favorit merken'}</button>
-    <h3>Zutaten</h3><ul class="ing">${r.ing.map(([k, q]) => `<li class="${p.pantry.includes(k) ? 'home' : ''}"><i>${ING_EMO[k] || '•'}</i><span>${esc(C[k].name)}${p.pantry.includes(k) ? ' <em>zu Hause</em>' : shared(k)}</span><b>${fmtQty(C[k], q * sc)}</b></li>`).join('')}</ul>
+    <h3>Zutaten</h3><ul class="ing">${r.ing.map(([k, q]) => `<li class="${atHome(p, k) ? 'home' : ''}"><i>${ING_EMO[k] || '•'}</i><span>${esc(C[k].name)}${atHome(p, k) ? ' <em>zu Hause</em>' : shared(k)}</span><b>${fmtQty(C[k], q * sc)}</b></li>`).join('')}</ul>
     <h3>Zubereitung</h3><ol class="steps">${r.st.map((s, i) => `<li class="${done[r.id + i] ? 'done' : ''}" data-act="stepdone" data-v="${r.id}|${i}"><i>${done[r.id + i] ? '✓' : i + 1}</i><span>${esc(s)}</span></li>`).join('')}</ol>
     <p class="hint dend">Tippe einen Schritt an, um ihn abzuhaken.</p></section>`;
 }
@@ -483,6 +492,7 @@ const actions = {
   },
   tab: v => { ui.tab = v; ui.resetScroll = true; },
   edit: () => { ui.wizard = true; ui.step = 0; ui.resetScroll = true; },
+  restart: () => { S.have = []; S.checked = {}; actions.edit(); },
   skip: () => { ui.wizard = false; ui.tab = 'plan'; newPlan(); ui.resetScroll = true; },
   switchStore: v => {
     S.profile.store = v;
@@ -500,7 +510,7 @@ const actions = {
   close: () => { ui.sheet = null; ui.stepsDone = {}; },
   stepdone: v => { const [id, i] = v.split('|'); ui.stepsDone = ui.stepsDone || {}; ui.stepsDone[id + i] = !ui.stepsDone[id + i]; },
   check: v => { S.checked[v] = !S.checked[v]; },
-  have: v => { if (!S.profile.pantry.includes(v)) S.profile.pantry.push(v); },
+  have: v => { if (!atHome(S.profile, v)) S.have.push(v); },
   price: v => { ui.priceEdit = v; ui.focusPrice = true; },
   closePrice: () => { ui.priceEdit = null; },
   savePrice: () => {
