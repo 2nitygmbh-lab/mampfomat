@@ -6,6 +6,9 @@ const DEFAULTS = () => ({
   profile: { store: null, persons: 2, budget: 40, dishes: 4, meals: ['H'], cuisines: [], diet: 'alles', allergies: [], devices: ['herd'], pantry: ['salz', 'pfeffer', 'oel'] },
   plan: null, checked: {}, onboarded: false,
   have: [], // in der Liste mit "hab ich" markiert; wird bei "Neu starten" geleert
+  other: null, // die zweite Woche in Reserve: { profile, plan, checked, have }
+  old: false, // true, solange gerade "Letzte Woche" angezeigt wird
+  pending: null, // Stand vor "Neu starten", bis der neue Plan steht
   theme: 'hell', // hell | dunkel | auto
   favs: [], // Favoriten: Rezept-IDs, die öfter vorgeschlagen werden
   prices: {}, // eigene Preise: { supermarkt: { zutat: Preis pro Packung } }
@@ -26,6 +29,12 @@ function load() {
       if (!s.have) {
         st.have = st.profile.pantry.filter(k => !PANTRY_OPTIONS.includes(k));
         st.profile.pantry = st.profile.pantry.filter(k => PANTRY_OPTIONS.includes(k));
+      }
+      // "Neu starten" angefangen und App geschlossen: der bisherige Stand gilt weiter
+      if (st.pending) { Object.assign(st, st.pending); st.pending = null; }
+      if (st.other?.plan) {
+        st.other.plan.ids = st.other.plan.ids.filter(id => R[id]);
+        st.other.plan.keep = (st.other.plan.keep || []).filter(id => st.other.plan.ids.includes(id));
       }
       return st;
     }
@@ -212,6 +221,26 @@ function newPlan(keep = []) {
   save();
 }
 
+// ---------- Zwei Wochen ----------
+// Sichtbar ist immer eine Woche (S.profile, S.plan, …), die andere liegt in S.other
+const snapshot = () => JSON.parse(JSON.stringify({ profile: S.profile, plan: S.plan, checked: S.checked, have: S.have }));
+function swapWeek() {
+  if (!S.other) return;
+  const shown = snapshot();
+  Object.assign(S, S.other);
+  S.other = shown; S.old = !S.old;
+}
+const thisWeek = () => { if (S.old) swapWeek(); };
+// Plan aus dem Fragebogen erstellen. Nach "Neu starten" wandert der bisherige Plan in die Reserve.
+function createPlan() {
+  if (S.pending) {
+    if (S.pending.plan?.ids.length) S.other = S.pending;
+    S.pending = null; S.have = [];
+  }
+  newPlan();
+}
+const weekSwitch = () => S.other ? `<div class="weeks">${[[false, 'Diese Woche'], [true, 'Letzte Woche']].map(([o, l]) => `<button class="${S.old === o ? 'on' : ''}" data-act="week" data-v="${o ? 'alt' : 'neu'}" aria-pressed="${S.old === o}">${l}</button>`).join('')}</div>` : '';
+
 // ---------- Rendering ----------
 const app = document.getElementById('app');
 
@@ -335,6 +364,7 @@ function mainView() {
   const p = S.profile;
   return `<div class="screen">
     <header class="top big"><div><h1>${{ plan: 'Dein Plan', list: 'Einkaufsliste', me: 'Einstellungen' }[ui.tab]}</h1><div class="pills"><span class="pill">${STORES[p.store].name}</span><span class="pill">${p.persons} ${p.persons === 1 ? 'Person' : 'Personen'}</span></div></div><button class="restart" data-act="restart">${icon('restart')}Neu starten</button></header>
+    ${weekSwitch()}
     <main class="scroll pad">${{ plan: planTab, list: listTab, me: meTab }[ui.tab]()}</main>
     <nav class="tabs">${[['plan', 'Rezepte'], ['list', 'Liste'], ['me', 'Angaben']].map(([k, l]) => `<button class="${ui.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}"><span>${icon(k)}</span>${l}</button>`).join('')}</nav>
   </div>`;
@@ -367,12 +397,12 @@ function planTab() {
     (S.plan.short ? `<p class="hint">Nur ${S.plan.poolSize} passende Rezepte gefunden, daher weniger Gerichte als gewünscht.</p>` : '') +
     (S.plan.fill ? `<p class="hint">Für deine Richtung gab es nicht genug passende Rezepte, den Rest habe ich bunt aufgefüllt.</p>` : '') +
     `<h2>Rezepte</h2>` +
-    `<div class="chips mood">${chip('mood', '*', 'Bunt', !(p.cuisines || []).length)}${Object.entries(CUISINES).map(([k, n]) => chip('mood', k, n, (p.cuisines || []).includes(k))).join('')}</div>` +
-    (keep.length ? '' : `<p class="hint hint-top">Tippe auf das Herz, um ein Gericht zu behalten.</p>`) +
+    (S.old ? '' : `<div class="chips mood">${chip('mood', '*', 'Bunt', !(p.cuisines || []).length)}${Object.entries(CUISINES).map(([k, n]) => chip('mood', k, n, (p.cuisines || []).includes(k))).join('')}</div>`) +
+    (keep.length || S.old ? '' : `<p class="hint hint-top">Tippe auf das Herz, um ein Gericht zu behalten.</p>`) +
     S.plan.ids.map(id => { const r = R[id], kept = keep.includes(id); return `<article class="recipe ${kept ? 'kept' : ''}" data-act="open" data-v="${id}">
-      <div class="rtop"><h3>${esc(r.n)}${isFav(id) ? ` <span class="favmark" title="Favorit">${icon('star')}</span>` : ''}</h3><button class="heart ${kept ? 'on' : ''}" data-act="keep" data-v="${id}" aria-pressed="${kept}" aria-label="${kept ? 'Nicht mehr behalten' : 'Gericht behalten'}">${icon('heart')}</button></div>
+      <div class="rtop"><h3>${esc(r.n)}${isFav(id) ? ` <span class="favmark" title="Favorit">${icon('star')}</span>` : ''}</h3>${S.old ? '' : `<button class="heart ${kept ? 'on' : ''}" data-act="keep" data-v="${id}" aria-pressed="${kept}" aria-label="${kept ? 'Nicht mehr behalten' : 'Gericht behalten'}">${icon('heart')}</button>`}</div>
       <div class="tags"><span class="k-${r.kind[0]}">${kindText(r)}</span><span>${r.t} Min.</span><span>ca. ${r.kcal} kcal</span><span class="d-${r.diet}">${r.diet === 'alles' ? 'mit Fleisch/Fisch' : r.diet}</span></div></article>`; }).join('') +
-    `<button class="secondary" data-act="reroll" ${rest === 0 ? 'disabled' : ''}>🎲 ${rerollLabel}</button>` + compareCard();
+    (S.old ? '' : `<button class="secondary" data-act="reroll" ${rest === 0 ? 'disabled' : ''}>🎲 ${rerollLabel}</button>`) + compareCard();
 }
 
 // Derselbe Plan, durchgerechnet für alle Supermärkte (eigene Preise zählen mit)
@@ -485,15 +515,20 @@ const actions = {
   allergy: v => toggle(S.profile.allergies, v),
   device: v => toggle(S.profile.devices, v),
   pantry: v => toggle(S.profile.pantry, v),
-  back: () => { if (ui.step > 0) ui.step--; else { ui.wizard = false; } ui.resetScroll = true; },
+  back: () => {
+    if (ui.step > 0) ui.step--;
+    else { ui.wizard = false; if (S.pending) { Object.assign(S, S.pending); S.pending = null; } } // abgebrochen: alles wie vorher
+    ui.resetScroll = true;
+  },
   next: () => {
     if (ui.step < STEPS.length - 1) { ui.step++; ui.resetScroll = true; return; }
-    S.onboarded = true; ui.wizard = false; ui.tab = 'plan'; newPlan(); ui.resetScroll = true;
+    S.onboarded = true; ui.wizard = false; ui.tab = 'plan'; createPlan(); ui.resetScroll = true;
   },
   tab: v => { ui.tab = v; ui.resetScroll = true; },
-  edit: () => { ui.wizard = true; ui.step = 0; ui.resetScroll = true; },
-  restart: () => { S.have = []; S.checked = {}; actions.edit(); },
-  skip: () => { ui.wizard = false; ui.tab = 'plan'; newPlan(); ui.resetScroll = true; },
+  week: v => { if ((v === 'alt') !== S.old) { swapWeek(); ui.resetScroll = true; } },
+  edit: () => { thisWeek(); ui.wizard = true; ui.step = 0; ui.resetScroll = true; },
+  restart: () => { thisWeek(); S.pending = snapshot(); actions.edit(); },
+  skip: () => { ui.wizard = false; ui.tab = 'plan'; createPlan(); ui.resetScroll = true; },
   switchStore: v => {
     S.profile.store = v;
     if (S.plan) S.plan.over = buildList(S.plan.ids, S.profile).total > S.profile.budget;
