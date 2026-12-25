@@ -306,8 +306,9 @@ html, body { overflow: hidden; }
 .weeks button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
 
 /* Aussortierte Rezepte */
-.nopebtn { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 2px 8px; padding: 9px 16px 9px 12px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); font-weight: 650; font-size: 14px; }
+.nopebtn { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 2px; padding: 9px 16px 9px 12px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); font-weight: 650; font-size: 14px; }
 .nopebtn .ic { width: 18px; height: 18px; }
 .nopebtn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
 .recipe .tags .nopetag { background: var(--ink); color: var(--card); }
 .unnope { flex: none; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--tint-2); color: var(--primary-text); font-weight: 600; font-size: 13px; }
+.sheet .favbtn { margin-right: 8px; }
