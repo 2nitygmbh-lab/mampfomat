@@ -11,6 +11,7 @@ const DEFAULTS = () => ({
   pending: null, // Stand vor "Neu starten", bis der neue Plan steht
   theme: 'hell', // hell | dunkel | auto
   favs: [], // Favoriten: Rezept-IDs, die öfter vorgeschlagen werden
+  nope: [], // aussortierte Rezept-IDs, die nie wieder vorgeschlagen werden
   prices: {}, // eigene Preise: { supermarkt: { zutat: Preis pro Packung } }
 });
 
@@ -25,6 +26,7 @@ function load() {
         st.plan.keep = (st.plan.keep || []).filter(id => st.plan.ids.includes(id));
       }
       st.favs = (st.favs || []).filter(id => R[id]);
+      st.nope = (st.nope || []).filter(id => R[id]);
       // Früher landete "hab ich" bei den Vorräten: was nicht im Fragebogen steht, gehört in die neue Liste
       if (!s.have) {
         st.have = st.profile.pantry.filter(k => !PANTRY_OPTIONS.includes(k));
@@ -51,6 +53,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // Favoriten kommen ungefähr FAV_WEIGHT-mal so oft vor wie andere Gerichte (aber nicht garantiert)
 const FAV_WEIGHT = 3;
 const isFav = id => (S.favs || []).includes(id);
+const isNope = id => (S.nope || []).includes(id);
 // Bevorzugte Richtungen: passende Rezepte werden deutlich öfter gezogen, andere füllen nur auf
 const CUISINE_WEIGHT = 12;
 const cuisineOn = r => { const c = S.profile.cuisines || []; return c.length > 0 && [...r.cuisine].some(x => c.includes(x)); };
@@ -84,6 +87,7 @@ const atHome = (p, k) => p.pantry.includes(k) || S.have.includes(k);
 function eligible(p, kind) {
   const missing = LIVE_PRICES[p.store]?.missing || [];
   return Object.values(R).filter(r => {
+    if (isNope(r.id)) return false; // aussortiert
     if (kind && !r.kind.includes(kind)) return false;
     if (!kind && ![...r.kind].some(c => (p.meals || ['H']).includes(c))) return false;
     if (r.ing.some(([k]) => missing.includes(k))) return false; // Zutat gibt es im gewählten Supermarkt nicht
@@ -252,6 +256,7 @@ const ICON = {
   me: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   restart: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
   star: '<path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  nope: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
   heart: '<path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.5c0 5.7-7.5 10.3-7.5 10.3z"/>',
 };
 const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -401,7 +406,7 @@ function planTab() {
     (keep.length || S.old ? '' : `<p class="hint hint-top">Tippe auf das Herz, um ein Gericht zu behalten.</p>`) +
     S.plan.ids.map(id => { const r = R[id], kept = keep.includes(id); return `<article class="recipe ${kept ? 'kept' : ''}" data-act="open" data-v="${id}">
       <div class="rtop"><h3>${esc(r.n)}${isFav(id) ? ` <span class="favmark" title="Favorit">${icon('star')}</span>` : ''}</h3>${S.old ? '' : `<button class="heart ${kept ? 'on' : ''}" data-act="keep" data-v="${id}" aria-pressed="${kept}" aria-label="${kept ? 'Nicht mehr behalten' : 'Gericht behalten'}">${icon('heart')}</button>`}</div>
-      <div class="tags"><span class="k-${r.kind[0]}">${kindText(r)}</span><span>${r.t} Min.</span><span>ca. ${r.kcal} kcal</span><span class="d-${r.diet}">${r.diet === 'alles' ? 'mit Fleisch/Fisch' : r.diet}</span></div></article>`; }).join('') +
+      <div class="tags"><span class="k-${r.kind[0]}">${kindText(r)}</span><span>${r.t} Min.</span><span>ca. ${r.kcal} kcal</span><span class="d-${r.diet}">${r.diet === 'alles' ? 'mit Fleisch/Fisch' : r.diet}</span>${isNope(id) ? '<span class="nopetag">aussortiert</span>' : ''}</div></article>`; }).join('') +
     (S.old ? '' : `<button class="secondary" data-act="reroll" ${rest === 0 ? 'disabled' : ''}>🎲 ${rerollLabel}</button>`) + compareCard();
 }
 
@@ -442,6 +447,8 @@ function meTab() {
     ${Object.keys(S.prices[p.store] || {}).length ? `<div class="card">${row('Eigene Preise (' + STORES[p.store].name + ')', Object.keys(S.prices[p.store]).length)}<button class="secondary" data-act="clearPrices">Eigene Preise für ${STORES[p.store].name} löschen</button></div>` : ''}
     <div class="card"><div class="lbl" style="font-size:16px;color:var(--ink)">Favoriten</div>
       ${(S.favs || []).length ? (S.favs || []).map(id => `<div class="favrow"><button class="favname" data-act="open" data-v="${id}">${esc(R[id].n)}</button><button class="favx" data-act="fav" data-v="${id}" aria-label="Aus Favoriten entfernen">${icon('star')}</button></div>`).join('') : `<p class="meta" style="margin:8px 0 0">Noch keine. Öffne ein Rezept und tippe auf „Als Favorit merken".</p>`}</div>
+    ${(S.nope || []).length ? `<div class="card"><div class="lbl" style="font-size:16px;color:var(--ink)">Aussortiert</div>
+      ${S.nope.map(id => `<div class="favrow"><button class="favname" data-act="open" data-v="${id}">${esc(R[id].n)}</button><button class="unnope" data-act="nope" data-v="${id}">Wieder zulassen</button></div>`).join('')}</div>` : ''}
     <div class="card"><div class="lbl" style="font-size:16px;color:var(--ink)">Design</div>
       <div class="seg" role="group" aria-label="Design">${[['hell', 'Hell'], ['dunkel', 'Dunkel'], ['auto', 'Automatisch']].map(([k, l]) => `<button class="${(S.theme || 'hell') === k ? 'on' : ''}" data-act="theme" data-v="${k}">${l}</button>`).join('')}</div></div>
     <button class="primary" data-act="edit">Angaben ändern</button>
@@ -494,6 +501,8 @@ function sheetView() {
     <div class="dtitle"><div class="dtop"><div class="dsub">${[kindText(r), cu].filter(Boolean).join(' · ')}</div><button class="ghost" data-act="close">Fertig</button></div><h2>${esc(r.n)}</h2></div>
     <div class="facts"><div><span>⏱️</span><b>${r.t} Min.</b></div><div><span>🍽️</span><b>${p.persons} ${p.persons === 1 ? 'Portion' : 'Portionen'}</b></div><div><span>⚡</span><b>ca. ${r.kcal}<small>kcal pro Portion</small></b></div><div><span>${devIc}</span><b>${esc(dev)}</b></div></div>
     <button class="favbtn ${isFav(r.id) ? 'on' : ''}" data-act="fav" data-v="${r.id}" aria-pressed="${isFav(r.id)}">${icon('star')}${isFav(r.id) ? 'Favorit' : 'Als Favorit merken'}</button>
+    <button class="nopebtn ${isNope(r.id) ? 'on' : ''}" data-act="nope" data-v="${r.id}" aria-pressed="${isNope(r.id)}">${icon('nope')}${isNope(r.id) ? 'Aussortiert' : 'Nicht mehr vorschlagen'}</button>
+    ${isNope(r.id) ? '<p class="hint">Dieses Gericht wird nicht mehr ausgewählt. Tippe noch einmal, um das rückgängig zu machen.</p>' : ''}
     <h3>Zutaten</h3><ul class="ing">${r.ing.map(([k, q]) => `<li class="${atHome(p, k) ? 'home' : ''}"><i>${ING_EMO[k] || '•'}</i><span>${esc(C[k].name)}${atHome(p, k) ? ' <em>zu Hause</em>' : shared(k)}</span><b>${fmtQty(C[k], q * sc)}</b></li>`).join('')}</ul>
     <h3>Zubereitung</h3><ol class="steps">${r.st.map((s, i) => `<li class="${done[r.id + i] ? 'done' : ''}" data-act="stepdone" data-v="${r.id}|${i}"><i>${done[r.id + i] ? '✓' : i + 1}</i><span>${esc(s)}</span></li>`).join('')}</ol>
     <p class="hint dend">Tippe einen Schritt an, um ihn abzuhaken.</p></section>`;
@@ -539,7 +548,13 @@ const actions = {
     if (keep.length >= S.plan.ids.length) return flash('Alle Gerichte sind behalten.');
     newPlan(keep); ui.resetScroll = true;
   },
-  fav: v => { S.favs = S.favs || []; toggle(S.favs, v); },
+  fav: v => { S.favs = S.favs || []; toggle(S.favs, v); if (isFav(v)) S.nope = (S.nope || []).filter(id => id !== v); },
+  nope: v => {
+    S.nope = S.nope || []; toggle(S.nope, v);
+    if (!isNope(v)) return;
+    S.favs = (S.favs || []).filter(id => id !== v);
+    [S.plan, S.other?.plan].forEach(pl => { if (pl?.keep) pl.keep = pl.keep.filter(id => id !== v); });
+  },
   keep: v => { S.plan.keep = S.plan.keep || []; toggle(S.plan.keep, v); },
   open: v => { ui.sheet = v; },
   close: () => { ui.sheet = null; ui.stepsDone = {}; },
